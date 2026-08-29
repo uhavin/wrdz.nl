@@ -1,0 +1,7 @@
+services:
+  api:
+    env_file: ./api/.env
+    environment:
+      - PYTHONPATH=/app
+    volumes:
+      - ./api/:/app:ro,z

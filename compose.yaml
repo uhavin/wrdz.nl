@@ -1,0 +1,13 @@
+services:
+  api:
+    build: ./api
+    container_name: api
+    env_file: ./api/.env
+    environment:
+      - UV_PROJECT_ENVIRONMENT=/opt/venv
+    ports:
+      - "8000:8000"
+    volumes:
+      - wrdz-data:/data
+volumes:
+  wrdz-data:

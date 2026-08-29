@@ -1,0 +1,76 @@
+import sqlite3
+
+from wrdz import sql
+from wrdz.config import settings
+from wrdz.normalizers import normalize_nl
+
+
+def create_db():
+    db_path = settings.db_path
+    backup = db_path.with_suffix(db_path.suffix + ".bak")
+
+    had_existing = db_path.exists()
+    if had_existing:
+        settings.db_path.replace(backup)
+    try:
+        conn = sqlite3.connect(settings.db_path)
+        conn.execute(sql.CREATE_DB)
+        conn.execute(sql.CREATE_INDEX)
+        conn.commit()
+    except Exception:
+        if db_path.exists():
+            db_path.unlink()
+        if had_existing:
+            backup.replace(db_path)
+        raise
+    finally:
+        conn.close()
+
+
+def load_words():
+    if not settings.download_path.exists():
+        raise FileNotFoundError(settings.download_path.as_uri())
+
+    with (
+        open(settings.download_path, encoding="utf-8") as wordlist,
+        sqlite3.connect(settings.db_path) as conn,
+    ):
+        words = []
+        batch_size = 10_000
+        total = 0
+        for line in wordlist:
+            word = line.strip()
+            if not word or word.startswith("#") or " " in word:
+                continue
+
+            normalized = normalize_nl(word)
+            words.append((word, normalized, len(normalized)))
+
+            if len(words) >= batch_size:
+                conn.executemany(sql.INSERT_WORD, words)
+                total += len(words)
+                words = []
+        if words:
+            total += len(words)
+            conn.executemany(sql.INSERT_WORD, words)
+    conn.close()
+
+
+def _deduplicate(results) -> dict[str, set[str]]:
+    mapping: dict[str, set] = {}
+    for original, normalized, _ in results:
+        if normalized not in mapping:
+            mapping[normalized] = set()
+        mapping[normalized].add(original)
+    return mapping
+
+
+def search_pattern(pattern: str):
+    sql_search = pattern.replace(".", "_")
+    conn = sqlite3.connect(settings.db_path)
+    try:
+        cursor = conn.cursor()
+        cursor.execute(sql.SEARCH_WORDS, (sql_search, len(sql_search)))
+        return _deduplicate(cursor.fetchall())
+    finally:
+        conn.close()
