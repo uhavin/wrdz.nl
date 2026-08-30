@@ -5,3 +5,6 @@ services:
       - PYTHONPATH=/app
     volumes:
       - ./api/:/app:ro,z
+  web:
+    volumes:
+      - ./web/index.html:/usr/share/nginx/html/index.html:ro,z

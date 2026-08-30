@@ -6,8 +6,12 @@ services:
     environment:
       - UV_PROJECT_ENVIRONMENT=/opt/venv
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - wrdz-data:/data
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:8080:80"
 volumes:
   wrdz-data:

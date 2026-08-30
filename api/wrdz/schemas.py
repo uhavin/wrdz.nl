@@ -1,6 +1,7 @@
 from typing import Any, ClassVar
 
 from pydantic import BaseModel, Field, field_validator
+from pydantic_core import PydanticCustomError
 
 
 class SearchPattern(BaseModel):
@@ -14,16 +15,15 @@ class SearchPattern(BaseModel):
     def validate_pattern(cls, value: Any):
         parts: list[str] = value.split(";")
         if len(parts) == 1 and "." not in parts[0]:
-            raise ValueError(
-                "Search without wildcard or leading/trailing blanks "
-                "would only match your search term."
+            raise PydanticCustomError(
+                "value_error",
+                "Deze zoekopdracht is overbodig; je zoekt op een exact woord.",
             )
 
         if all(part.isdigit() for part in parts):
-            raise ValueError(
-                "Cannot distinguish between the leading/trailing blanks and your "
-                "search pattern. Tip: add a `.` to your pattern and reduce your "
-                "leading or trailing blank amount with 1."
+            raise PydanticCustomError(
+                "value_error",
+                "Met deze zoekopdracht kan ik geen patroon bepalen.",
             )
 
         match_length = 0
@@ -38,9 +38,10 @@ class SearchPattern(BaseModel):
                 parsed_parts += part
 
         if match_length > cls.MAX_MATCH_LENGTH:
-            raise ValueError(
-                f"Your searched for words of length {match_length}; "
-                f"this is longer than the allowed max of {cls.MAX_MATCH_LENGTH}."
+            raise PydanticCustomError(
+                "value_error",
+                f"Je zoekpatroon genereert een woord van {match_length} letters, dat "
+                f"is langer dan het toegestane maximum van {cls.MAX_MATCH_LENGTH}",
             )
         return "".join(parsed_parts)
 

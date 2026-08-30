@@ -1,4 +1,3 @@
-import logging
 
 from pathlib import Path
 
@@ -37,6 +36,3 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
-
-log = logging.getLogger(__name__)
-log.info(settings)
