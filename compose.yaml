@@ -1,6 +1,8 @@
 services:
   api:
-    build: ./api
+    build:
+      context: ./api
+      network: host
     container_name: api
     env_file: ./api/.env
     environment:

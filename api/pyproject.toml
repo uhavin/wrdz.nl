@@ -12,7 +12,7 @@ dependencies = [
 
 [project.scripts]
 api = "wrdz.main:serve"
-wrdf = "wrdz.cli:main"
+wrdz = "wrdz.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.9,<0.10"]
