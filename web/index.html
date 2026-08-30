@@ -142,12 +142,6 @@
     color: var(--ink-soft);
     letter-spacing: 0.02em;
   }
-  .hint li {
-    margin-top: 0.3rem;
-  }
-  .hint li:first-child {
-    margin-top: 0;
-  }
   .hint code {
     background: var(--square);
     border: 1px solid var(--lead);
@@ -225,12 +219,12 @@
     <button type="submit" id="submit-btn">Zoeken</button>
   </form>
 
-  <ul class="hint">
-    <li><code>.</code> is een blanco letter &middot; <code>.a.e.</code> ⇒ kater, later</li>
-    <li><code>2;..e.a</code> voegt 2 blanco's vooraan toe</li>
-    <li><code>..e.a;3</code> voegt 3 blanco's achteraan toe</li>
-    <li>Gebruik <code>y</code> voor een ij</li>
-  </ul>
+  <div class="hint">
+      <code>.</code> is een blanco letter &bullet; <code>.a.e.</code> ⇒ kater, later &bullet; 
+      <code>2;..e.a</code> voegt 2 blanco's vooraan toe &bullet;
+      <code>..e.a;3</code> voegt 3 blanco's achteraan toe &bullet;
+      Gebruik <code>y</code> voor een ij
+  </div>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <div class="results" id="results"></div>
