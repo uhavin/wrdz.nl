@@ -48,8 +48,9 @@ class SearchPattern(BaseModel):
 
 class Word(BaseModel):
     normalized: str
-    originals: set[str]
+    originals: str
 
 
 class SearchResponse(BaseModel):
     results: list[Word]
+    message: str

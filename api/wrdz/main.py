@@ -25,12 +25,21 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 def search(
     request: Request, pattern: Annotated[SearchPattern, Query()]
 ) -> SearchResponse:
-    print(pattern)
-    words = []
-    res = db.search_pattern(pattern.pattern)
-    for norm, orig in res.items():
-        words.append(Word(normalized=norm, originals=orig))
-    return SearchResponse(results=words)
+    max_results = 1000
+
+    count, results = db.search_pattern(pattern.pattern, max_results)
+    max_results = len(results)
+
+    if count <= max_results:
+        wrd = "resultaat" if count == 1 else "resultaten"
+        message = f"{count} {wrd} gevonden."
+    else:
+        message = f"{count} resultaten gevonden, de eerste {max_results} worden getoond."
+
+
+    words = [Word(normalized=norm, originals=orig) for norm, orig in results]
+
+    return SearchResponse(results=words, message=message)
 
 
 @app.get("/api/health")

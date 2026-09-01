@@ -65,12 +65,22 @@ def _deduplicate(results) -> dict[str, set[str]]:
     return mapping
 
 
-def search_pattern(pattern: str):
+def search_pattern(pattern: str, limit: int = 1000) -> tuple[int, tuple[str, str]]:
     sql_search = pattern.replace(".", "_")
     conn = sqlite3.connect(settings.db_path)
     try:
         cursor = conn.cursor()
-        cursor.execute(sql.SEARCH_WORDS, (sql_search, len(sql_search)))
-        return _deduplicate(cursor.fetchall())
+
+        result_count = cursor.execute(
+            sql.COUNT_MATCHES,
+            (sql_search, len(sql_search)),
+        ).fetchone()[0]
+
+        cursor.execute(
+            sql.SEARCH_WORDS,
+            (sql_search, len(sql_search), limit),
+        )
+        results = cursor.fetchall()
+        return result_count, results
     finally:
         conn.close()

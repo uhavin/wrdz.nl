@@ -319,16 +319,16 @@
   }
 
   function renderResults(data) {
+    const message = data.message
     const results = data.results || [];
 
+    setStatus(data.message)
+
     if (results.length === 0) {
-      setStatus("Geen resultaten.", false);
       return;
     }
 
     const count = results.length;
-    setStatus(`${count} resulta${count === 1 ? "at" : "ten"}`, false);
-
     const frag = document.createDocumentFragment();
     for (const word of results) {
       const tile = document.createElement("div");
@@ -339,14 +339,11 @@
       normalized.textContent = word.normalized;
       tile.appendChild(normalized);
 
-      const originals = Array.from(word.originals || []);
-      if (originals.length > 0) {
-        const originalsEl = document.createElement("span");
-        originalsEl.className = "originals";
-        originalsEl.textContent = ` (${originals.join(", ")})`;
-        tile.appendChild(originalsEl);
-      }
-
+      const originals = word.originals;
+      const originalsEl = document.createElement("span");
+      originalsEl.className = "originals";
+      originalsEl.textContent = ` ${originals}`;
+      tile.appendChild(originalsEl);
       frag.appendChild(tile);
     }
     resultsEl.appendChild(frag);
