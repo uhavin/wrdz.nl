@@ -274,25 +274,60 @@
 
     if (!match || coreIsDigitsOnly) {
       setStatus("Gebruik letters, punten en eventueel cijfers \u2014 niet alleen cijfers.", true);
+
+      // Track invalid searches separately.
+      umami.track("search", {
+        status: "invalid"
+      });
+
       return;
     }
 
     setStatus("Bezig met zoeken\u2026", false);
     submitBtn.disabled = true;
 
+    const start = performance.now();
+
     try {
       const res = await fetch(
         `${API_BASE}/api/search?pattern=${encodeURIComponent(pattern)}`
       );
 
+      const duration = Math.round(performance.now() - start);
+
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
+
+        // Track failed requests.
+        umami.track("search", {
+          status: "error",
+          http_status: res.status,
+          duration_ms: duration
+        });
+
         throw new Error(extractErrorMessage(body, res.status));
       }
 
       const data = await res.json();
+
+      // Track successful searches and request performance.
+      umami.track("search", {
+        status: "success",
+        http_status: res.status,
+        duration_ms: duration,
+        result_count: data.results?.length || 0
+      });
+
       renderResults(data);
     } catch (err) {
+      // Network errors don't have an HTTP response/status.
+      if (!(err instanceof Error && err.message.startsWith("Request failed"))) {
+        umami.track("search", {
+          status: "network_error",
+          duration_ms: Math.round(performance.now() - start)
+        });
+      }
+
       setStatus(err.message || "Er is iets misgegaan.", true);
     } finally {
       submitBtn.disabled = false;
@@ -314,17 +349,17 @@
   }
 
   function renderResults(data) {
-    const message = data.message
+    const message = data.message;
     const results = data.results || [];
 
-    setStatus(data.message)
+    setStatus(message);
 
     if (results.length === 0) {
       return;
     }
 
-    const count = results.length;
     const frag = document.createDocumentFragment();
+
     for (const word of results) {
       const tile = document.createElement("div");
       tile.className = "tile";
@@ -339,8 +374,10 @@
       originalsEl.className = "originals";
       originalsEl.textContent = ` ${originals}`;
       tile.appendChild(originalsEl);
+
       frag.appendChild(tile);
     }
+
     resultsEl.appendChild(frag);
   }
 </script>
