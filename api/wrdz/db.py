@@ -11,17 +11,23 @@ def create_db():
 
     had_existing = db_path.exists()
     if had_existing:
-        settings.db_path.replace(backup)
+        print(f"Backing up {db_path}")
+        db_path.replace(backup)
     try:
-        conn = sqlite3.connect(settings.db_path)
+        print(f"(re-)creating database at {db_path}.")
+        conn = sqlite3.connect(db_path)
         conn.execute(sql.CREATE_DB)
         conn.execute(sql.CREATE_INDEX)
+
         conn.commit()
     except Exception:
+        print("Error while creating database.")
         if db_path.exists():
             db_path.unlink()
+            print("Removed the database. Please retry the init.")
         if had_existing:
             backup.replace(db_path)
+            print("Restored the previous database.")
         raise
     finally:
         conn.close()
@@ -38,6 +44,7 @@ def load_words():
         words = []
         batch_size = 10_000
         total = 0
+        grand_total = 0
         for line in wordlist:
             word = line.strip()
             if not word or word.startswith("#") or " " in word:
@@ -49,11 +56,14 @@ def load_words():
             if len(words) >= batch_size:
                 conn.executemany(sql.INSERT_WORD, words)
                 total += len(words)
+                grand_total += total
                 words = []
         if words:
             total += len(words)
+            grand_total += total
             conn.executemany(sql.INSERT_WORD, words)
     conn.close()
+    print(f"saved {grand_total} records to the database.")
 
 
 def _deduplicate(results) -> dict[str, set[str]]:

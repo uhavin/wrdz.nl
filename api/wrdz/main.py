@@ -25,7 +25,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 def search(
     request: Request, pattern: Annotated[SearchPattern, Query()]
 ) -> SearchResponse:
-    max_results = 1000
+    max_results = 1_000
 
     count, results = db.search_pattern(pattern.pattern, max_results)
     max_results = len(results)
@@ -54,4 +54,5 @@ def serve():
         host=settings.host,
         port=settings.port,
         reload=settings.reload,
+        workers=settings.workers,
     )
